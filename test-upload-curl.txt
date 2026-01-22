@@ -1,0 +1,68 @@
+# Evidence.com API - Manual curl test commands
+# Replace YOUR_CLIENT_SECRET with your actual client secret
+# Replace YOUR_ACCESS_TOKEN with a valid access token (get it from step 1)
+
+BASE_URL="https://demo.evidence.com/api"
+AGENCY_ID="2827B632-3C43-4D9F-92F1-38143DCE6C6C"
+CLIENT_ID="1D04496D-A00E-4656-80E5-E431E2CF7736"
+CLIENT_SECRET="YOUR_CLIENT_SECRET"
+
+# Step 1: Get access token first
+curl -X POST "${BASE_URL}/oauth2/token" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d "{
+    \"grant_type\": \"client_credentials\",
+    \"client_id\": \"${CLIENT_ID}\",
+    \"client_secret\": \"${CLIENT_SECRET}\"
+  }"
+
+# Copy the access_token from the response above, then use it in Step 2
+
+# Step 2: Test create-evidence with uploadedBy at root level
+curl -v -X POST "${BASE_URL}/v2/ingestion/agency/${AGENCY_ID}/create-evidence" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -d '{
+    "metadata": {
+      "name": "test.txt"
+    },
+    "ingestion": {
+      "uniqueKey": "evidence-1769039123668-manual-test1",
+      "agencyId": "2827B632-3C43-4D9F-92F1-38143DCE6C6C"
+    },
+    "uploadedBy": "1D04496D-A00E-4656-80E5-E431E2CF7736"
+  }'
+
+# Alternative: Try with uploadedBy in metadata
+curl -v -X POST "${BASE_URL}/v2/ingestion/agency/${AGENCY_ID}/create-evidence" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -d '{
+    "metadata": {
+      "name": "test.txt",
+      "uploadedBy": "1D04496D-A00E-4656-80E5-E431E2CF7736"
+    },
+    "ingestion": {
+      "uniqueKey": "evidence-1769039123668-manual-test2",
+      "agencyId": "2827B632-3C43-4D9F-92F1-38143DCE6C6C"
+    }
+  }'
+
+# Alternative: Try with uploadedBy in ingestion
+curl -v -X POST "${BASE_URL}/v2/ingestion/agency/${AGENCY_ID}/create-evidence" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -d '{
+    "metadata": {
+      "name": "test.txt"
+    },
+    "ingestion": {
+      "uniqueKey": "evidence-1769039123668-manual-test3",
+      "agencyId": "2827B632-3C43-4D9F-92F1-38143DCE6C6C",
+      "uploadedBy": "1D04496D-A00E-4656-80E5-E431E2CF7736"
+    }
+  }'
